@@ -1,0 +1,113 @@
+{
+  "entries": [
+    {
+      "name": "projects/sqlgen-testing/locations/us/entryGroups/semantic/entries/sales",
+      "entryType": "projects/dataplex-types/locations/global/entryTypes/semantic-model",
+      "entrySource": {
+        "displayName": "sales"
+      },
+      "aspects": {
+        "dataplex-types.global.semantic-model": {
+          "aspectType": "projects/dataplex-types/locations/global/aspectTypes/semantic-model",
+          "data": {
+            "specVersion": "0.2.0.dev0/google",
+            "deployments": [
+              {
+                "name": "default",
+                "target": "bigquery.googleapis.com/projects/demo/datasets/sales/propertyGraphs/sales_graph"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "projects/sqlgen-testing/locations/us/entryGroups/semantic/entries/sales/entities/orders",
+      "entryType": "projects/dataplex-types/locations/global/entryTypes/semantic-entity",
+      "parentEntry": "projects/sqlgen-testing/locations/us/entryGroups/semantic/entries/sales",
+      "entrySource": {
+        "displayName": "orders"
+      },
+      "aspects": {
+        "dataplex-types.global.semantic-entity": {
+          "aspectType": "projects/dataplex-types/locations/global/aspectTypes/semantic-entity",
+          "data": {
+            "source": {
+              "resource": "bigquery.googleapis.com/projects/demo/datasets/sales/tables/orders"
+            },
+            "primaryKey": {
+              "fields": [
+                "o_orderkey"
+              ]
+            }
+          }
+        },
+        "dataplex-types.global.schema": {
+          "aspectType": "projects/dataplex-types/locations/global/aspectTypes/schema",
+          "data": {
+            "fields": [
+              {
+                "name": "o_orderkey",
+                "dataType": "Opaque",
+                "metadataType": "OTHER"
+              },
+              {
+                "name": "o_totalprice",
+                "dataType": "Opaque",
+                "metadataType": "OTHER"
+              }
+            ]
+          }
+        },
+        "dataplex-types.global.sql-expressions": {
+          "aspectType": "projects/dataplex-types/locations/global/aspectTypes/sql-expressions",
+          "data": {
+            "fieldExpressions": [
+              {
+                "name": "o_orderkey",
+                "dialect": "ANSI_SQL",
+                "sql": "o_orderkey"
+              },
+              {
+                "name": "o_totalprice",
+                "dialect": "ANSI_SQL",
+                "sql": "o_totalprice"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "projects/sqlgen-testing/locations/us/entryGroups/semantic/entries/sales/metrics/total_revenue",
+      "entryType": "projects/dataplex-types/locations/global/entryTypes/semantic-metric",
+      "parentEntry": "projects/sqlgen-testing/locations/us/entryGroups/semantic/entries/sales",
+      "entrySource": {
+        "displayName": "total_revenue"
+      },
+      "aspects": {
+        "dataplex-types.global.semantic-metric": {
+          "aspectType": "projects/dataplex-types/locations/global/aspectTypes/semantic-metric",
+          "data": {
+            "entity": "orders",
+            "dataType": "Opaque",
+            "metadataType": "OTHER"
+          }
+        },
+        "dataplex-types.global.sql-expressions": {
+          "aspectType": "projects/dataplex-types/locations/global/aspectTypes/sql-expressions",
+          "data": {
+            "expressions": [
+              {
+                "dialect": "ANSI_SQL",
+                "sql": "SUM(orders.o_totalprice)"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "entryLinks": [],
+  "warnings": []
+}

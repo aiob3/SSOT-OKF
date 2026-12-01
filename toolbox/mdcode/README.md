@@ -44,17 +44,17 @@ aliases:
 
 snapshot:
   entries:
-    - bigquery-table
-    - bigquery-view
-    - entry-group
+    - dataplex-types.global.bigquery-dataset
+    - dataplex-types.global.bigquery-table
+    - dataplex-types.global.bigquery-view
   aspects:
-    - overview
-    - descriptions
+    - dataplex-types.global.overview
+    - dataplex-types.global.descriptions
 
 publishing:
   aspects:
-    - overview
-    - descriptions
+    - dataplex-types.global.overview
+    - dataplex-types.global.descriptions
 ```
 
 ## Entry YAML File
@@ -95,14 +95,14 @@ links:
 
 ### Library
 
-You can use the `kcmd` library to programmatically interact with the catalog metadata.
+You can use the `@google-cloud/kcmd` library to programmatically interact with the catalog metadata.
 
 ```bash
-npm install kcmd
+npm install @google-cloud/kcmd
 ```
 
 ```typescript
-import * as kcmd from 'kcmd';
+import * as kcmd from '@google-cloud/kcmd';
 
 // Creating a catalog manifest from scratch
 const manifest = new kcmd.CatalogManifest(...);
@@ -132,7 +132,7 @@ else {
 
 ### CLI
 
-The package provides the `kcmd` CLI tool. This is distributed as a standalone binary.
+The package provides the `kcmd` CLI tool, which runs on Node.js 22.12 or later.
 
 ```bash
 # Initialize a new catalog snapshot for a bigquery dataset
@@ -141,18 +141,32 @@ kcmd init --bigquery-dataset <projectId>.<datasetId>
 # Initialize a new catalog snapshot for multiple bigquery datasets
 kcmd init --bigquery-dataset <projectId>.<datasetId1> --bigquery-dataset <projectId>.<datasetId2>
 
-# Initialize a new catalog snapshot for a bigquery dataset with specific types
-kcmd init --bigquery-dataset <projectId>.<datasetId> \
-  --entry bigquery-table --entry bigquery-view \
-  --aspect overview --aspect description
-
 # Initialize a new catalog snapshot for a custom EntryGroup
 kcmd init --entry-group <projectId>.<locationId>.<entryGroupId>
+
+# Initialize a combined Context Set workspace (an OSI+G semantic model under
+# catalog/EntryGroups/<entryGroupId>/ plus an OKF bundle under bundle/).
+# Creates the entry group with type: context-set (requires
+# roles/dataplex.contentCreator on the project, and roles/dataplex.contentEditor
+# on the group for teammates and CI).
+kcmd init --context-set <projectId>.<locationId>.<entryGroupId>
+
+# Initialize an OKF workspace for an EntryGroup (or --kb): the entries are kept
+# as an Open Knowledge Format bundle under bundle/, with entry links in
+# bundle/_links.yaml. init records `layout: okf` in catalog.yaml, and pull and
+# push read it, so they take no flag. The entry group may not exist yet;
+# `kcmd push` creates it as a context set.
+kcmd init --entry-group <projectId>.<locationId>.<entryGroupId> --format okf
 
 # Pull the latest catalog snapshot from the Knowledge Catalog service
 # Reports any conflicts if there are pending changes that have not been
 # pushed to the catalog.
 # Supports dry run with the --dry-run flag.
+# Pull fetches the aspects each entry's type requires. To pull only some entry
+# types, or other aspects, list them as project.location.type under
+# snapshot.entries and snapshot.aspects in catalog.yaml.
+# kcmd init lists dataplex-types.global.overview under snapshot.aspects for
+# knowledge base, entry group and BigQuery dataset scopes.
 kcmd pull
 
 # Check for local modifications
@@ -166,6 +180,15 @@ kcmd push
 ```
 
 NOTE: The CLI uses `gcloud` to obtain authentication tokens, so ensure you are authenticated via `gcloud auth application-default login`.
+
+#### Environment variables
+
+An optional variable overrides where `kcmd` talks to the catalog. It defaults to
+production, so you normally leave it unset.
+
+| Variable | Effect |
+|----------|--------|
+| `DATAPLEX_ENDPOINT` | Base URL for the Knowledge Catalog (Dataplex) API. Defaults to `https://dataplex.googleapis.com`. Set it to reach a non-prod host. |
 
 ### MCP Server
 
